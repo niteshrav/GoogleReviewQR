@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Badge } from "@frontend/components/ui/badge";
 import { EmptyState } from "@frontend/components/ui/empty-state";
@@ -23,6 +24,7 @@ type FeedbackTableProps = {
 const PAGE_SIZE = 8;
 
 export function FeedbackTable({ items }: FeedbackTableProps) {
+  const t = useTranslations("dash");
   const [query, setQuery] = useState("");
   const [ratingFilter, setRatingFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
@@ -52,8 +54,8 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
   if (items.length === 0) {
     return (
       <EmptyState
-        title="No feedback yet"
-        description="When customers submit private feedback or tap Google review, entries will appear here."
+        title={t("emptyFeedbackTitle")}
+        description={t("emptyFeedbackBody")}
         icon={<span>◎</span>}
       />
     );
@@ -69,9 +71,9 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
             setQuery(event.target.value);
             setPage(1);
           }}
-          placeholder="Search comments or ratings…"
+          placeholder={t("searchFeedback")}
           className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-[var(--ring)] sm:max-w-xs"
-          aria-label="Search feedback"
+          aria-label={t("searchAria")}
         />
         <select
           value={ratingFilter}
@@ -80,36 +82,36 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
             setPage(1);
           }}
           className="rounded-xl border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-[var(--ring)]"
-          aria-label="Filter by rating"
+          aria-label={t("filterRating")}
         >
-          <option value="all">All ratings</option>
-          <option value="5">5 stars</option>
-          <option value="4">4 stars</option>
-          <option value="3">3 stars</option>
-          <option value="2">2 stars</option>
-          <option value="1">1 star</option>
-          <option value="none">No rating</option>
+          <option value="all">{t("allRatings")}</option>
+          <option value="5">{t("stars", { count: 5 })}</option>
+          <option value="4">{t("stars", { count: 4 })}</option>
+          <option value="3">{t("stars", { count: 3 })}</option>
+          <option value="2">{t("stars", { count: 2 })}</option>
+          <option value="1">{t("stars", { count: 1 })}</option>
+          <option value="none">{t("noRating")}</option>
         </select>
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState
-          title="No matches"
-          description="Try a different search or rating filter."
+          title={t("noMatches")}
+          description={t("noMatchesBody")}
         />
       ) : (
         <>
           <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
-            <table className="min-w-full text-left text-sm">
+            <table className="min-w-full text-start text-sm">
               <thead className="sticky top-0 border-b border-border bg-slate-50/95 backdrop-blur">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-muted">Time</th>
-                  <th className="px-4 py-3 font-semibold text-muted">Rating</th>
-                  <th className="px-4 py-3 font-semibold text-muted">Comment</th>
-                  <th className="px-4 py-3 font-semibold text-muted">Name</th>
-                  <th className="px-4 py-3 font-semibold text-muted">Contact</th>
-                  <th className="px-4 py-3 font-semibold text-muted">Google</th>
-                  <th className="px-4 py-3 font-semibold text-muted">Alert</th>
+                  <th className="px-4 py-3 font-semibold text-muted">{t("time")}</th>
+                  <th className="px-4 py-3 font-semibold text-muted">{t("rating")}</th>
+                  <th className="px-4 py-3 font-semibold text-muted">{t("comment")}</th>
+                  <th className="px-4 py-3 font-semibold text-muted">{t("name")}</th>
+                  <th className="px-4 py-3 font-semibold text-muted">{t("contact")}</th>
+                  <th className="px-4 py-3 font-semibold text-muted">{t("google")}</th>
+                  <th className="px-4 py-3 font-semibold text-muted">{t("alert")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -125,7 +127,7 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
                       {item.rating ?? "—"}
                     </td>
                     <td className="max-w-xs px-4 py-3 text-foreground">
-                      {item.comment?.trim() ? item.comment : "No comment"}
+                      {item.comment?.trim() ? item.comment : t("noComment")}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-foreground">
                       {item.customerName?.trim() ? item.customerName : "—"}
@@ -135,7 +137,7 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={item.clickedGoogle ? "brand" : "default"}>
-                        {item.clickedGoogle ? "Yes" : "No"}
+                        {item.clickedGoogle ? t("yes") : t("no")}
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
@@ -143,8 +145,8 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
                         {item.alertChannel
                           ? item.alertChannel
                           : item.alertSentAt
-                            ? "Yes"
-                            : "No"}
+                            ? t("yes")
+                            : t("no")}
                       </Badge>
                     </td>
                   </tr>
@@ -155,8 +157,11 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
 
           <div className="flex items-center justify-between gap-3 text-sm">
             <p className="text-muted">
-              Showing {(currentPage - 1) * PAGE_SIZE + 1}–
-              {Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length}
+              {t("showing", {
+                from: (currentPage - 1) * PAGE_SIZE + 1,
+                to: Math.min(currentPage * PAGE_SIZE, filtered.length),
+                total: filtered.length,
+              })}
             </p>
             <div className="flex gap-2">
               <button
@@ -165,7 +170,7 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="rounded-xl border border-border px-3 py-2 font-medium disabled:opacity-40"
               >
-                Previous
+                {t("previous")}
               </button>
               <button
                 type="button"
@@ -173,7 +178,7 @@ export function FeedbackTable({ items }: FeedbackTableProps) {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="rounded-xl border border-border px-3 py-2 font-medium disabled:opacity-40"
               >
-                Next
+                {t("next")}
               </button>
             </div>
           </div>

@@ -1,20 +1,20 @@
+import { getTranslations } from "next-intl/server";
 import { subscriptionPlanService } from "@backend/lib/services/index";
 import { AdminPlansClient } from "@frontend/components/admin/admin-plans-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPlansPage() {
+  const t = await getTranslations("dash");
+  const admin = await getTranslations("admin");
   const plans = await subscriptionPlanService.listPlans();
 
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand">Admin</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Subscription plans</h1>
-        <p className="mt-2 text-sm text-muted">
-          Create and edit plans shown on the homepage. Assign a plan key to each business from
-          Businesses.
-        </p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-brand">{admin("adminLabel")}</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t("plansTitle")}</h1>
+        <p className="mt-2 text-sm text-muted">{t("plansBody")}</p>
       </div>
 
       <AdminPlansClient

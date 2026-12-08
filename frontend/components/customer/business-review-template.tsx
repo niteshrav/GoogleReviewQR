@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { GoogleReviewButton } from "@frontend/components/google-review-button";
 import { JustdialReviewLink } from "@frontend/components/justdial-review-link";
 import { ReviewPageFrame } from "@frontend/components/customer/review-page-frame";
 
 const features = [
-  { label: "Better Services", icon: "services" },
-  { label: "Higher Quality", icon: "quality" },
-  { label: "A Great Experience", icon: "experience" },
-  { label: "Private & Secure", icon: "secure" },
+  { key: "betterServices", icon: "services" },
+  { key: "higherQuality", icon: "quality" },
+  { key: "greatExperience", icon: "experience" },
+  { key: "privateSecure", icon: "secure" },
 ] as const;
 
 type BusinessReviewTemplateProps = {
@@ -87,7 +88,7 @@ function ChatIcon() {
   );
 }
 
-export function BusinessReviewTemplate({
+export async function BusinessReviewTemplate({
   slug,
   name,
   tagline,
@@ -95,15 +96,14 @@ export function BusinessReviewTemplate({
   googleReviewUrl,
   justdialReviewUrl,
 }: BusinessReviewTemplateProps) {
+  const t = await getTranslations("review");
   return (
     <ReviewPageFrame name={name} logoUrl={logoUrl} tagline={tagline}>
       <div className="mt-8 text-center">
         <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          How was your experience with {name}?
+          {t("heading", { name })}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#506070]">
-          Your feedback helps us improve our services and create a better experience for you.
-        </p>
+        <p className="mt-4 text-base leading-relaxed text-[#506070]">{t("support")}</p>
       </div>
 
       <section className="mt-8 space-y-3">
@@ -113,7 +113,7 @@ export function BusinessReviewTemplate({
           className="customer-cta flex items-center justify-center gap-3 rounded-2xl bg-[#0a2e50] px-4 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#1565c0]"
         >
           <GoogleMark />
-          <span className="flex-1 text-left">Leave a Google Review</span>
+          <span className="flex-1 text-start">{t("leaveGoogle")}</span>
         </GoogleReviewButton>
 
           <Link
@@ -122,7 +122,7 @@ export function BusinessReviewTemplate({
             className="customer-cta flex items-center justify-center gap-3 rounded-2xl border border-[#d7e3f0] bg-white px-4 py-3 text-base font-semibold text-[#0a2e50] shadow-sm transition-colors hover:bg-[#e3f2fd]"
           >
           <ChatIcon />
-          <span className="flex-1 text-left">Send Private Feedback</span>
+            <span className="flex-1 text-start">{t("private")}</span>
         </Link>
 
         <JustdialReviewLink
@@ -132,19 +132,19 @@ export function BusinessReviewTemplate({
       </section>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-[#506070]">
-        Google reviews are always available — we never hide them by rating.
+        {t("compliance")}
       </p>
 
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {features.map((feature) => (
-          <li
-            key={feature.label}
+            <li
+              key={feature.key}
             className="flex flex-col items-center rounded-2xl border border-[#e3eef8] bg-white/80 px-2 py-4 text-center shadow-sm"
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e3f2fd] text-[#1565c0]">
               <FeatureIcon name={feature.icon} />
             </span>
-            <span className="mt-2 text-xs font-semibold leading-snug">{feature.label}</span>
+              <span className="mt-2 text-xs font-semibold leading-snug">{t(feature.key)}</span>
           </li>
         ))}
       </ul>

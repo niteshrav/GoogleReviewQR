@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@frontend/components/ui/alert";
@@ -11,6 +12,8 @@ type AdminLoginFormProps = {
 };
 
 export function AdminLoginForm({ nextPath }: AdminLoginFormProps) {
+  const t = useTranslations("auth");
+  const common = useTranslations("common");
   const router = useRouter();
   const [secret, setSecret] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +32,7 @@ export function AdminLoginForm({ nextPath }: AdminLoginFormProps) {
 
     if (!response.ok) {
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
-      setError(data?.error ?? "Login failed");
+      setError(data?.error ?? t("failed"));
       setLoading(false);
       return;
     }
@@ -45,19 +48,19 @@ export function AdminLoginForm({ nextPath }: AdminLoginFormProps) {
         id="secret"
         name="secret"
         type="password"
-        label="Admin secret"
+        label={t("secret")}
         autoComplete="current-password"
         required
         value={secret}
         onChange={(event) => setSecret(event.target.value)}
         showPasswordToggle
-        placeholder="Enter your admin secret"
+        placeholder={t("placeholder")}
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}
 
       <Button type="submit" loading={loading} fullWidth size="lg">
-        {loading ? "Signing in..." : "Sign in"}
+        {loading ? common("signingIn") : common("signIn")}
       </Button>
     </form>
   );

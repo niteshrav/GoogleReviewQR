@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Alert } from "@frontend/components/ui/alert";
 import { Badge } from "@frontend/components/ui/badge";
 import { Button } from "@frontend/components/ui/button";
@@ -66,6 +67,7 @@ function parseFeatures(text: string): string[] {
 }
 
 export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }) {
+  const form = useTranslations("form");
   const [plans, setPlans] = useState(initialPlans);
   const [form, setForm] = useState<PlanFormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -174,7 +176,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
       <div className="space-y-4">
         {plans.length === 0 ? (
           <Card>
-            <p className="text-sm text-muted">No plans yet. Create the first subscription plan.</p>
+            <p className="text-sm text-muted">{form("noPlans")}</p>
           </Card>
         ) : (
           plans.map((plan) => (
@@ -184,7 +186,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-semibold">{plan.name}</h2>
                     <Badge variant="default">{plan.key}</Badge>
-                    {plan.highlighted ? <Badge variant="brand">Highlighted</Badge> : null}
+                    {plan.highlighted ? <Badge variant="brand">{form("highlighted")}</Badge> : null}
                     <Badge variant={plan.isPublic ? "success" : "warning"}>
                       {plan.isPublic ? "Public" : "Hidden"}
                     </Badge>
@@ -239,7 +241,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
           {!editingId ? (
             <Input
               id="plan-key"
-              label="Key"
+              label={form("planKey")}
               required
               value={form.key}
               onChange={(event) => setForm((current) => ({ ...current, key: event.target.value }))}
@@ -254,7 +256,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
 
           <Input
             id="plan-name"
-            label="Name"
+            label={form("planName")}
             required
             value={form.name}
             onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
@@ -262,7 +264,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
 
           <Input
             id="plan-tagline"
-            label="Tagline"
+            label={form("tagline")}
             value={form.tagline}
             onChange={(event) => setForm((current) => ({ ...current, tagline: event.target.value }))}
           />
@@ -270,7 +272,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               id="plan-price"
-              label="Monthly price (INR)"
+              label={form("monthlyPrice")}
               type="number"
               min={0}
               required
@@ -281,7 +283,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
             />
             <Input
               id="plan-setup"
-              label="Setup fee (INR)"
+              label={form("setupFee")}
               type="number"
               min={0}
               required
@@ -294,7 +296,7 @@ export function AdminPlansClient({ initialPlans }: { initialPlans: AdminPlan[] }
 
           <Input
             id="plan-sort"
-            label="Sort order"
+            label={form("sortOrder")}
             type="number"
             min={0}
             required

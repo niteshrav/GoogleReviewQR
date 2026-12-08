@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useCallback, useEffect, useState } from "react";
 import { DineProShell } from "@frontend/components/dinepro/dinepro-shell";
 import { Card } from "@frontend/components/ui/card";
@@ -34,6 +36,7 @@ const statusIcon: Record<Cell["status"], string> = {
 };
 
 export function DineProFloorClient() {
+  const t = useTranslations("dash");
   const [cells, setCells] = useState<Cell[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<{
@@ -88,26 +91,26 @@ export function DineProFloorClient() {
     <DineProShell restaurantName={name}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Live Floor</h1>
-          <p className="text-sm text-muted">Status uses color + icon + label for accessibility.</p>
+          <h1 className="text-2xl font-semibold">{t("floorTitle")}</h1>
+          <p className="text-sm text-muted">{t("floorHint")}</p>
         </div>
         <button
           type="button"
           onClick={() => void load()}
           className="rounded-xl border border-border px-3 py-2 text-sm"
         >
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
       {loading && cells.length === 0 ? <Loader /> : null}
       {error ? (
         <EmptyState
-          title="No floor data"
+          title={t("noFloor")}
           description={error}
           action={
             <Link href="/admin/dinepro/setup" className="text-brand text-sm">
-              Add tables in setup
+              {t("addTablesSetup")}
             </Link>
           }
         />
@@ -141,13 +144,13 @@ export function DineProFloorClient() {
 
           <Card className="p-5">
             {!selected ? (
-              <p className="text-sm text-muted">Select a table for details, timeline, and issues.</p>
+              <p className="text-sm text-muted">{t("selectTable")}</p>
             ) : !detail ? (
-              <Loader label="Loading table" />
+              <Loader label={t("loadingTable")} />
             ) : (
               <div className="space-y-4">
                 <div>
-                  <h2 className="font-semibold">Table details</h2>
+                  <h2 className="font-semibold">{t("tableDetails")}</h2>
                   <p className="text-sm text-muted">
                     Health {detail.health.score}/100
                     {detail.health.sampleSize
@@ -156,7 +159,7 @@ export function DineProFloorClient() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase text-muted">Latest feedback</p>
+                  <p className="text-xs font-semibold uppercase text-muted">{t("latestFeedback")}</p>
                   <ul className="mt-2 space-y-2 text-sm">
                     {detail.feedback.slice(0, 3).map((f, i) => (
                       <li key={i} className="rounded-xl bg-slate-50 px-3 py-2">
@@ -164,15 +167,15 @@ export function DineProFloorClient() {
                       </li>
                     ))}
                     {detail.feedback.length === 0 ? (
-                      <li className="text-muted">No feedback yet</li>
+                      <li className="text-muted">{t("noFeedback")}</li>
                     ) : null}
                   </ul>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase text-muted">Timeline</p>
+                  <p className="text-xs font-semibold uppercase text-muted">{t("timeline")}</p>
                   <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto text-sm">
                     {detail.activities.map((a, i) => (
-                      <li key={i} className="border-l-2 border-brand/30 pl-3">
+                      <li key={i} className="border-s-2 border-brand/30 ps-3">
                         <p>{a.message}</p>
                         <p className="text-[11px] text-muted">
                           {new Date(a.createdAt).toLocaleString()}

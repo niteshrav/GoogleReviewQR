@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 import path from "path";
+import createNextIntlPlugin from "next-intl/plugin";
 import { loadRootEnv } from "../backend/lib/load-root-env";
 
 loadRootEnv();
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -17,4 +20,4 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, ".."),
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useCallback, useEffect, useState } from "react";
 import { DineProShell } from "@frontend/components/dinepro/dinepro-shell";
 import { EmptyState } from "@frontend/components/ui/empty-state";
@@ -17,6 +19,7 @@ type Row = {
 };
 
 export function DineProFeedbackClient() {
+  const t = useTranslations("dash");
   const [rows, setRows] = useState<Row[]>([]);
   const [name, setName] = useState<string>();
   const [loading, setLoading] = useState(true);
@@ -48,27 +51,27 @@ export function DineProFeedbackClient() {
 
   return (
     <DineProShell restaurantName={name}>
-      <h1 className="text-2xl font-semibold">Feedback</h1>
-      <p className="mt-1 text-sm text-muted">Recent table-linked guest responses.</p>
+      <h1 className="text-2xl font-semibold">{t("feedbackTitle")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("feedbackBody")}</p>
       {loading ? <Loader className="mt-4" /> : null}
       {error ? (
-        <EmptyState className="mt-4" title="No feedback yet" description={error} />
+        <EmptyState className="mt-4" title={t("noFeedback")} description={error} />
       ) : null}
       {!loading && !error && rows.length === 0 ? (
         <EmptyState
           className="mt-4"
-          title="No feedback yet"
-          description="Once guests scan a table QR, feedback will appear here."
+          title={t("emptyFeedbackTitle")}
+          description={t("emptyFeedbackBody")}
         />
       ) : null}
       <ul className="mt-6 space-y-3">
         {rows.map((row) => (
           <li key={row.id} className="rounded-2xl border border-border bg-white p-4 text-sm">
             <p className="font-medium">
-              Table {row.table.tableNumber} · {row.overallRating}/5 overall
+              {t("tableLine", { number: row.table.tableNumber })} · {row.overallRating}/5
             </p>
             <p className="text-xs text-muted">
-              Food {row.foodRating ?? "—"} · Service {row.serviceRating ?? "—"} ·{" "}
+              {t("food")} {row.foodRating ?? "—"} · {t("metricService")} {row.serviceRating ?? "—"} ·{" "}
               {new Date(row.createdAt).toLocaleString()}
             </p>
             {row.comment ? <p className="mt-2 text-muted">{row.comment}</p> : null}

@@ -1,4 +1,7 @@
-export default function ReviewPageLoading() {
+import { getTranslations } from "next-intl/server";
+
+export default async function ReviewPageLoading() {
+  const t = await getTranslations("review");
   return (
     <main className="relative min-h-[100dvh] overflow-x-hidden bg-white text-[#0a2e50]">
       <div
@@ -16,7 +19,7 @@ export default function ReviewPageLoading() {
         <div className="mt-4 h-4 w-full max-w-md animate-pulse rounded bg-[#e3f2fd]" />
         <div className="mt-8 h-14 w-full animate-pulse rounded-2xl bg-[#0a2e50]/15" />
         <div className="mt-3 h-14 w-full animate-pulse rounded-2xl bg-[#e3f2fd]" />
-        <p className="mt-6 text-sm text-[#506070]">Loading review page…</p>
+        <p className="mt-6 text-sm text-[#506070]">{t("loading")}</p>
       </div>
     </main>
   );

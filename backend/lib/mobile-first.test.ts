@@ -53,7 +53,9 @@ describe("mobile-first customer UI (pre-deploy)", () => {
 
     const form = read("frontend/components/feedback/feedback-form.tsx");
     expect(form).toMatch(/w-full/);
-    expect(form).toMatch(/Send privately/);
+    expect(form).toMatch(/t\("send"\)/);
+    const messages = JSON.parse(read("messages/en.json")) as { feedback: { send: string } };
+    expect(messages.feedback.send).toBe("Send privately");
   });
 
   it("sizes star rating targets at least 44px for mobile touch", () => {

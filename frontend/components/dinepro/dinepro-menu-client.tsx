@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { DineProShell } from "@frontend/components/dinepro/dinepro-shell";
 import { Button } from "@frontend/components/ui/button";
@@ -10,6 +12,7 @@ import { Loader } from "@frontend/components/ui/loader";
 type Item = { id: string; name: string; category: string | null };
 
 export function DineProMenuClient() {
+  const t = useTranslations("dash");
   const [items, setItems] = useState<Item[]>([]);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
@@ -56,7 +59,7 @@ export function DineProMenuClient() {
     });
     const json = await res.json();
     if (!res.ok) {
-      setError(json.error ?? "Create failed");
+      setError(json.error ?? t("createFailed"));
       return;
     }
     setName("");
@@ -66,30 +69,30 @@ export function DineProMenuClient() {
 
   return (
     <DineProShell restaurantName={restaurant}>
-      <h1 className="text-2xl font-semibold">Menu insights</h1>
-      <p className="mt-1 text-sm text-muted">Optional dish ratings from the guest dine flow.</p>
+      <h1 className="text-2xl font-semibold">{t("menuTitle")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("menuBody")}</p>
 
       <form onSubmit={onCreate} className="mt-4 flex flex-wrap gap-2">
         <Input
-          placeholder="Menu item"
+          placeholder={t("menuItem")}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
         <Input
-          placeholder="Category (optional)"
+          placeholder={t("categoryOptional")}
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         />
-        <Button type="submit">Add item</Button>
+        <Button type="submit">{t("addItem")}</Button>
       </form>
 
       {loading ? <Loader className="mt-4" /> : null}
-      {error ? <EmptyState className="mt-4" title="Menu unavailable" description={error} /> : null}
+      {error ? <EmptyState className="mt-4" title={t("menuUnavailable")} description={error} /> : null}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-border bg-white p-4">
-          <h2 className="font-semibold">Menu items</h2>
+          <h2 className="font-semibold">{t("menuItems")}</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {items.map((item) => (
               <li key={item.id} className="flex justify-between border-b border-border/60 py-2">
@@ -97,11 +100,11 @@ export function DineProMenuClient() {
                 <span className="text-muted">{item.category ?? "—"}</span>
               </li>
             ))}
-            {items.length === 0 ? <li className="text-muted">No items yet</li> : null}
+            {items.length === 0 ? <li className="text-muted">{t("noItems")}</li> : null}
           </ul>
         </div>
         <div className="rounded-2xl border border-border bg-white p-4">
-          <h2 className="font-semibold">Performance</h2>
+          <h2 className="font-semibold">{t("performance")}</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {perf.map((p) => (
               <li key={p.name} className="flex justify-between">
@@ -112,7 +115,7 @@ export function DineProMenuClient() {
               </li>
             ))}
             {perf.length === 0 ? (
-              <li className="text-muted">No ratings yet</li>
+              <li className="text-muted">{t("noRatings")}</li>
             ) : null}
           </ul>
         </div>

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ProoflynLogo } from "@frontend/components/brand/prooflyn-logo";
+import { LanguageSwitcher } from "@frontend/components/i18n/language-switcher";
 import { Alert } from "@frontend/components/ui/alert";
 import { Button } from "@frontend/components/ui/button";
 import { Card } from "@frontend/components/ui/card";
@@ -78,6 +80,9 @@ async function loadRazorpayScript(): Promise<boolean> {
 }
 
 export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string }) {
+  const t = useTranslations("signup");
+  const common = useTranslations("common");
+  const planLines = useTranslations("pricing").raw("lines") as Record<string, string>;
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [plan, setPlan] = useState<PlanInfo | null>(null);
@@ -140,9 +145,9 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
       return "";
     }
     if (plan.setupFeeInr === 0) {
-      return `₹${plan.dueNowInr} (first month · setup FREE)`;
+      return t("dueFree", { due: plan.dueNowInr });
     }
-    return `₹${plan.dueNowInr} (setup ₹${plan.setupFeeInr} + monthly ₹${plan.priceInr})`;
+    return t("duePaid", { due: plan.dueNowInr, setup: plan.setupFeeInr, monthly: plan.priceInr });
   }, [plan]);
 
   const registrationPayload = useMemo(
@@ -360,7 +365,7 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
   if (loadingPlan) {
     return (
       <Card className="mx-auto max-w-lg">
-        <p className="text-sm text-muted">Loading plan…</p>
+        <p className="text-sm text-muted">{t("loadingPlan")}</p>
       </Card>
     );
   }
@@ -368,9 +373,9 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
   if (!plan) {
     return (
       <Card className="mx-auto max-w-lg space-y-4">
-        <Alert variant="error">{error ?? "Plan not available"}</Alert>
+        <Alert variant="error">{error ?? t("planMissing")}</Alert>
         <Link href="/#pricing" className="text-sm font-medium text-brand hover:underline">
-          ← Back to pricing
+          {t("backPricing")}
         </Link>
       </Card>
     );
@@ -378,6 +383,9 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <div className="flex justify-end">
+        <LanguageSwitcher />
+      </div>
       <div className="flex flex-wrap gap-2">
         {steps.map((label, index) => (
           <span
@@ -396,13 +404,19 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
       </div>
 
       <Card className="space-y-2">
-        <p className="text-sm font-semibold text-brand">Selected plan</p>
-        <h1 className="text-2xl font-semibold tracking-tight">{plan.name}</h1>
-        {plan.tagline ? <p className="text-sm text-muted">{plan.tagline}</p> : null}
-        <p className="text-sm font-medium text-foreground">Pay now: {dueLabel}</p>
+        <p className="text-sm font-semibold text-brand">{t("selected")}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {planLines[plan.name.trim().replaceAll(".", "")] ?? plan.name}
+        </h1>
+        {plan.tagline ? (
+          <p className="text-sm text-muted">
+            {planLines[plan.tagline.trim().replaceAll(".", "")] ?? plan.tagline}
+          </p>
+        ) : null}
+        <p className="text-sm font-medium text-foreground">{t("payNow", { amount: dueLabel })}</p>
         {plan.setupFeeInr === 0 ? (
           <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
-            Free Onboarding &amp; Setup for New Customers.
+            {t("freeSetup")}
           </p>
         ) : null}
       </Card>
@@ -411,68 +425,68 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
 
       {step === 0 ? (
         <Card>
-          <h2 className="text-lg font-semibold">Registration</h2>
-          <p className="mt-1 text-sm text-muted">Create your Prooflyn business account.</p>
+          <h2 className="text-lg font-semibold">{t("register")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("registerBody")}</p>
           <form onSubmit={goNextFromRegister} className="mt-5 space-y-4">
             <Input
               id="name"
-              label="Business name"
+              label={t("businessName")}
               required
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
             <Input
               id="slug"
-              label="Slug"
+              label={t("slug")}
               required
               value={slug}
               onChange={(event) => setSlug(event.target.value.toLowerCase())}
-              hint="Used in /r/your-slug"
+              hint={t("slugHint")}
               placeholder="my-cafe"
             />
             <Input
               id="email"
               type="email"
-              label="Owner email"
+              label={t("email")}
               required
               value={ownerEmail}
               onChange={(event) => setOwnerEmail(event.target.value)}
             />
             <Input
               id="whatsapp"
-              label="WhatsApp"
+              label={t("whatsapp")}
               value={ownerWhatsApp}
               onChange={(event) => setOwnerWhatsApp(event.target.value)}
               placeholder="+9198…"
             />
             <Input
               id="sms"
-              label="SMS phone"
+              label={t("sms")}
               value={ownerSmsPhone}
               onChange={(event) => setOwnerSmsPhone(event.target.value)}
               placeholder="+9198…"
             />
             <Input
               id="google"
-              label="Google review URL"
+              label={t("googleUrl")}
               required
               value={googleReviewUrl}
               onChange={(event) => setGoogleReviewUrl(event.target.value)}
               placeholder="https://search.google.com/local/writereview?placeid=..."
-              hint="Paste your Google Maps review link (writereview, maps.app.goo.gl, or google.com/maps)."
+              hint={t("googleHint")}
             />
             <Input
               id="password"
               type="password"
-              label="Dashboard password"
+              label={t("password")}
               required
               showPasswordToggle
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              hint="You will use this to sign in to the admin dashboard."
+              hint={t("passwordHint")}
             />
             <Button type="submit" fullWidth size="lg">
-              Continue to payment
+              {t("continue")}
             </Button>
           </form>
         </Card>
@@ -480,64 +494,56 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
 
       {step === 1 ? (
         <Card className="space-y-4">
-          <h2 className="text-lg font-semibold">Choose payment option</h2>
-          <p className="text-sm text-muted">Amount due: {dueLabel}</p>
+          <h2 className="text-lg font-semibold">{t("paymentOption")}</h2>
+          <p className="text-sm text-muted">{t("amountDue", { amount: dueLabel })}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => selectMethod("razorpay")}
-              className={`rounded-2xl border p-4 text-left transition ${
+              className={`rounded-2xl border p-4 text-start transition ${
                 razorpayEnabled
                   ? "border-border bg-white hover:border-brand hover:bg-brand-soft"
                   : "cursor-not-allowed border-dashed border-border bg-slate-50 opacity-70"
               }`}
             >
-              <p className="font-semibold">Pay online</p>
-              <p className="mt-1 text-sm text-muted">
-                UPI, debit/credit card, netbanking via Razorpay — OTP / UPI PIN as required by your bank.
-              </p>
+              <p className="font-semibold">{t("payOnline")}</p>
+              <p className="mt-1 text-sm text-muted">{t("payOnlineBody")}</p>
               {!razorpayEnabled ? (
-                <p className="mt-2 text-xs font-medium text-amber-700">Gateway keys not configured</p>
+                <p className="mt-2 text-xs font-medium text-amber-700">{t("gatewayMissing")}</p>
               ) : null}
             </button>
             <button
               type="button"
               onClick={() => selectMethod("cash")}
-              className="rounded-2xl border border-border bg-white p-4 text-left transition hover:border-brand hover:bg-brand-soft"
+              className="rounded-2xl border border-border bg-white p-4 text-start transition hover:border-brand hover:bg-brand-soft"
             >
-              <p className="font-semibold">Cash / offline</p>
-              <p className="mt-1 text-sm text-muted">
-                Record cash or bank transfer receipt. Account stays invoiced until admin marks paid.
-              </p>
+              <p className="font-semibold">{t("cash")}</p>
+              <p className="mt-1 text-sm text-muted">{t("cashBody")}</p>
             </button>
           </div>
           <Button type="button" variant="outline" onClick={() => setStep(0)}>
-            Back
+            {common("back")}
           </Button>
         </Card>
       ) : null}
 
       {step === 2 && paymentMethod === "razorpay" ? (
         <Card className="space-y-4">
-          <h2 className="text-lg font-semibold">Secure online payment</h2>
-          <p className="text-sm text-muted">
-            You will pay <strong className="text-foreground">{dueLabel}</strong> through Razorpay Checkout.
-            Complete UPI PIN / card OTP in the payment window — amount is charged only after bank
-            confirmation.
-          </p>
+          <h2 className="text-lg font-semibold">{t("secureTitle")}</h2>
+          <p className="text-sm text-muted">{t("paySecureBody", { amount: dueLabel })}</p>
           <ul className="space-y-1 text-sm text-muted">
-            <li>• Supports UPI apps, cards, and netbanking</li>
-            <li>• Card OTP / UPI PIN handled by your bank</li>
-            <li>• Account is created only after payment verification</li>
+            <li>• {t("supports")}</li>
+            <li>• {t("otpBank")}</li>
+            <li>• {t("createdAfter")}</li>
           </ul>
           {upiVpa ? (
             <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-muted">
-              Manual UPI fallback for invoices: <strong className="text-foreground">{upiVpa}</strong>
+              {t("upiFallback", { vpa: upiVpa })}
             </p>
           ) : null}
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={submitting}>
-              Back
+              {common("back")}
             </Button>
             <Button
               type="button"
@@ -546,7 +552,7 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
               className="sm:flex-1"
               onClick={() => void startRazorpayPayment()}
             >
-              {submitting ? "Opening payment…" : `Pay ₹${plan.dueNowInr} now`}
+              {submitting ? t("openingPay") : t("payCta", { amount: plan.dueNowInr })}
             </Button>
           </div>
         </Card>
@@ -554,25 +560,23 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
 
       {step === 2 && paymentMethod === "cash" ? (
         <Card>
-          <h2 className="text-lg font-semibold">Cash / offline details</h2>
-          <p className="mt-1 text-sm text-muted">
-            Method: <span className="font-medium text-foreground">CASH</span> · {dueLabel}
-          </p>
+          <h2 className="text-lg font-semibold">{t("cashTitle")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("cashMethod", { amount: dueLabel })}</p>
           <form onSubmit={submitCashPayment} className="mt-5 space-y-4">
             <Input
               id="cash-note"
-              label="Cash receipt / note"
+              label={t("receipt")}
               required
               value={cashReceiptNote}
               onChange={(event) => setCashReceiptNote(event.target.value)}
-              hint="Example: Paid at counter · receipt #12"
+              hint={t("receiptHint")}
             />
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button type="button" variant="outline" onClick={() => setStep(1)}>
-                Back
+                {common("back")}
               </Button>
               <Button type="submit" loading={submitting} fullWidth className="sm:flex-1">
-                Record payment & open dashboard
+                {t("record")}
               </Button>
             </div>
           </form>
@@ -582,28 +586,17 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
       {step === 3 ? (
         <Card className="space-y-4">
           <h2 className="text-lg font-semibold text-success">
-            {paymentMethod === "razorpay" ? "Payment verified" : "Signup recorded"}
+            {paymentMethod === "razorpay" ? t("verified") : t("recorded")}
           </h2>
           <p className="text-sm text-muted">
-            Your {plan.name} account is ready
-            {completedSlug ? (
-              <>
-                {" "}
-                for <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">/{completedSlug}</code>
-              </>
-            ) : null}
-            . Dashboard access is credited to this browser session.
+            {t("accountReady", { plan: plan.name })}
+            {completedSlug ? ` ${t("forSlug", { slug: completedSlug })}` : ""}. {t("sessionNote")}
           </p>
           <ul className="space-y-1 text-sm text-muted">
-            <li>• Business created and activated</li>
-            <li>• Plan assigned: {plan.name}</li>
-            <li>
-              • Billing:{" "}
-              {paymentMethod === "cash"
-                ? "Invoiced (cash recorded — admin will confirm)"
-                : "Paid (Razorpay verified)"}
-            </li>
-            {paidReference ? <li>• Reference: {paidReference}</li> : null}
+            <li>• {t("bulletCreated")}</li>
+            <li>• {t("planAssigned", { plan: plan.name })}</li>
+            <li>• {paymentMethod === "cash" ? t("billingCash") : t("billingPaid")}</li>
+            {paidReference ? <li>• {t("reference", { ref: paidReference })}</li> : null}
           </ul>
           <Button
             type="button"
@@ -614,14 +607,13 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
               router.refresh();
             }}
           >
-            Open dashboard
+            {t("openDashboard")}
           </Button>
           <p className="text-xs text-muted">
-            Later login: use your dashboard password on{" "}
-            <Link href="/admin/login" className="text-brand hover:underline">
+            {t("laterLogin")}{" "}
+            <Link href="/admin/login" className="keep-ltr text-brand hover:underline">
               /admin/login
             </Link>
-            .
           </p>
         </Card>
       ) : null}
@@ -630,15 +622,17 @@ export function GetStartedWizard({ initialPlanKey }: { initialPlanKey: string })
 }
 
 export function GetStartedShell({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("signup");
+  const nav = useTranslations("nav");
   return (
     <div className="bg-mesh min-h-[100dvh]">
       <header className="border-b border-border bg-white/90">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <Link href="/" aria-label="Prooflyn home">
+          <Link href="/" aria-label={nav("home")}>
             <ProoflynLogo variant="horizontal" tagline />
           </Link>
           <Link href="/#pricing" className="text-sm font-medium text-muted hover:text-foreground">
-            All plans
+            {t("allPlans")}
           </Link>
         </div>
       </header>

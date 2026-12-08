@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 const SELECTED_COOKIE = "dinepro_business";
 
@@ -8,6 +9,7 @@ type Restaurant = { id: string; name: string; slug: string };
 
 /** Platform-admin only: owners get 403 from the API and see nothing. */
 export function DineProRestaurantPicker() {
+  const t = useTranslations("dash");
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [selectedId, setSelectedId] = useState("");
 
@@ -36,12 +38,12 @@ export function DineProRestaurantPicker() {
 
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="hidden text-muted sm:inline">Restaurant</span>
+      <span className="hidden text-muted sm:inline">{t("restaurant")}</span>
       <select
         value={selectedId}
         onChange={(event) => choose(event.target.value)}
         className="max-w-[12rem] rounded-xl border border-border bg-white px-2.5 py-1.5 text-sm font-medium text-foreground outline-none focus:border-brand focus:ring-2 focus:ring-[var(--ring)] sm:max-w-[16rem]"
-        aria-label="Choose restaurant"
+        aria-label={t("chooseRestaurant")}
       >
         {restaurants.map((r) => (
           <option key={r.id} value={r.id}>

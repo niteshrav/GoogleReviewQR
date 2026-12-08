@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { DineProShell } from "@frontend/components/dinepro/dinepro-shell";
 import { Button } from "@frontend/components/ui/button";
@@ -39,6 +41,8 @@ function planTables(prefix: string, count: number, floorId: string, branchId: st
 }
 
 export function DineProSetupClient() {
+  const t = useTranslations("dash");
+  const common = useTranslations("common");
   const [businessName, setBusinessName] = useState("");
   const [branches, setBranches] = useState<Branch[]>([]);
   const [tables, setTables] = useState<Table[]>([]);
@@ -61,7 +65,7 @@ export function DineProSetupClient() {
     const cJson = await cRes.json();
     setLoaded(true);
     if (!cRes.ok) {
-      setError(cJson.error ?? "Could not load restaurant. Set the business plan to DinePro first.");
+      setError(cJson.error ?? t("loadRestaurant"));
       return;
     }
     const nextBranches: Branch[] = cJson.branches ?? [];
@@ -101,7 +105,7 @@ export function DineProSetupClient() {
       body: JSON.stringify(body),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.error ?? "Request failed");
+    if (!res.ok) throw new Error(json.error ?? t("requestFailed"));
     return json;
   }
 
@@ -129,7 +133,7 @@ export function DineProSetupClient() {
 
   function addFloor(e: FormEvent) {
     e.preventDefault();
-    if (!branchId) return setError("Add a branch first");
+    if (!branchId) return setError(t("addBranchFirst"));
     void run(async () => {
       const json = await post("/api/dinepro/floors", { branchId, name: floorName });
       setMessage(`Floor “${json.floor.name}” added`);
@@ -139,57 +143,55 @@ export function DineProSetupClient() {
 
   function addTables(e: FormEvent) {
     e.preventDefault();
-    if (!floorId) return setError("Add a floor first");
+    if (!floorId) return setError(t("addFloorFirst"));
     void run(async () => {
       let created = 0;
       try {
-        for (const t of planned) {
-          await post("/api/dinepro/tables", { floorId, tableNumber: t.tableNumber, slug: t.slug });
+        for (const row of planned) {
+          await post("/api/dinepro/tables", { floorId, tableNumber: row.tableNumber, slug: row.slug });
           created += 1;
         }
       } finally {
         await refresh();
       }
-      setMessage(
-        `${created} table${created === 1 ? "" : "s"} created (${planned[0]?.tableNumber}–${planned[planned.length - 1]?.tableNumber}). QR codes are ready in QR Manager.`,
-      );
+      const range =
+        planned.length > 1
+          ? `${planned[0]?.tableNumber}–${planned[planned.length - 1]?.tableNumber}`
+          : `${planned[0]?.tableNumber ?? ""}`;
+      setMessage(t("tablesReady", { count: created, range }));
     });
   }
 
   return (
     <DineProShell restaurantName={businessName || undefined}>
-      <h1 className="text-2xl font-semibold">Restaurant setup</h1>
-      <p className="mt-1 text-sm text-muted">
-        Add branches, floors and tables. Each table gets its own QR code automatically.
-      </p>
+      <h1 className="text-2xl font-semibold">{t("setupTitle")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("setupBody")}</p>
 
       {error ? <p className="mt-4 text-sm text-error">{error}</p> : null}
       {message ? <p className="mt-4 text-sm text-success">{message}</p> : null}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="space-y-3 p-5">
-          <h2 className="font-semibold">1. Restaurant</h2>
+          <h2 className="font-semibold">{t("stepRestaurant")}</h2>
           <p className="text-sm text-muted">
             {businessName ? (
-              <>
-                Setting up <strong className="text-foreground">{businessName}</strong>.
-              </>
+              t("settingUp", { name: businessName })
             ) : loaded ? (
-              "No DinePro restaurant found. In Admin → Businesses, set the business plan to DinePro."
+              t("noRestaurant")
             ) : (
-              "Loading…"
+              common("loading")
             )}
           </p>
         </Card>
 
         <Card className="space-y-3 p-5">
-          <h2 className="font-semibold">2. Branch</h2>
+          <h2 className="font-semibold">{t("stepBranch")}</h2>
           {branches.length > 0 ? (
             <select
               className={selectClass}
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              aria-label="Branch"
+              aria-label={t("branchAria")}
             >
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -203,22 +205,22 @@ export function DineProSetupClient() {
               value={branchName}
               onChange={(e) => setBranchName(e.target.value)}
               required
-              aria-label="New branch name"
+              aria-label={t("newBranch")}
             />
             <Button type="submit" variant="outline" disabled={busy || !businessName}>
-              Add branch
+              {t("addBranch")}
             </Button>
           </form>
         </Card>
 
         <Card className="space-y-3 p-5">
-          <h2 className="font-semibold">3. Floor</h2>
+          <h2 className="font-semibold">{t("stepFloor")}</h2>
           {floors.length > 0 ? (
             <select
               className={selectClass}
               value={floorId}
               onChange={(e) => setFloorId(e.target.value)}
-              aria-label="Floor"
+              aria-label={t("floorAria")}
             >
               {floors.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -228,7 +230,7 @@ export function DineProSetupClient() {
             </select>
           ) : (
             <p className="text-sm text-muted">
-              {branchId ? "No floors in this branch yet." : "Add a branch first."}
+              {branchId ? t("noFloors") : t("addBranchFirst")}
             </p>
           )}
           <form onSubmit={addFloor} className="flex gap-2">
@@ -236,32 +238,30 @@ export function DineProSetupClient() {
               value={floorName}
               onChange={(e) => setFloorName(e.target.value)}
               required
-              aria-label="New floor name"
+              aria-label={t("newFloor")}
             />
             <Button type="submit" variant="outline" disabled={busy || !branchId}>
-              Add floor
+              {t("addFloor")}
             </Button>
           </form>
         </Card>
 
         <Card className="space-y-3 p-5">
-          <h2 className="font-semibold">4. Tables + QR codes</h2>
+          <h2 className="font-semibold">{t("stepTables")}</h2>
           <p className="text-sm text-muted">
-            {floorId
-              ? `${tablesOnFloor} table${tablesOnFloor === 1 ? "" : "s"} on this floor already.`
-              : "Pick or add a floor first."}
+            {floorId ? t("tablesOnFloor", { count: tablesOnFloor }) : t("pickFloor")}
           </p>
           <form onSubmit={addTables} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <Input
-                label="Prefix (optional)"
+                label={t("prefix")}
                 value={tablePrefix}
                 maxLength={4}
                 onChange={(e) => setTablePrefix(e.target.value.replace(/[^a-zA-Z]/g, ""))}
                 placeholder="e.g. R"
               />
               <Input
-                label="How many?"
+                label={t("howMany")}
                 type="number"
                 min={1}
                 max={50}
@@ -271,28 +271,30 @@ export function DineProSetupClient() {
             </div>
             {planned.length > 0 ? (
               <p className="text-xs text-muted">
-                Will create {planned[0].tableNumber}
-                {planned.length > 1 ? `–${planned[planned.length - 1].tableNumber}` : ""}
+                {t("willCreate", {
+                  range:
+                    planned.length > 1
+                      ? `${planned[0].tableNumber}–${planned[planned.length - 1].tableNumber}`
+                      : planned[0].tableNumber,
+                })}
               </p>
             ) : null}
             <Button type="submit" disabled={busy || !floorId || planned.length === 0}>
-              {busy ? "Creating…" : "Create tables & QR"}
+              {busy ? t("creating") : t("createTables")}
             </Button>
           </form>
         </Card>
 
         <Card className="space-y-3 p-5 lg:col-span-2">
-          <h2 className="font-semibold">5. Ready</h2>
-          <p className="text-sm text-muted">
-            Download or print QR cards from QR Manager, place them on tables, and watch Live Floor.
-          </p>
+          <h2 className="font-semibold">{t("stepReady")}</h2>
+          <p className="text-sm text-muted">{t("readyBody")}</p>
           <div className="flex flex-wrap gap-2">
             <a href="/admin/dinepro/qr">
-              <Button type="button">Open QR Manager</Button>
+              <Button type="button">{t("openQr")}</Button>
             </a>
             <a href="/admin/dinepro/floor">
               <Button type="button" variant="outline">
-                Open Live Floor
+                {t("openFloor")}
               </Button>
             </a>
           </div>

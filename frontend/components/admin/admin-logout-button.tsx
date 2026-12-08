@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@frontend/components/ui/button";
 
 export function AdminLogoutButton() {
+  const t = useTranslations("common");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -21,7 +23,7 @@ export function AdminLogoutButton() {
 
   return (
     <Button size="sm" variant="ghost" loading={loading} onClick={handleLogout}>
-      Sign out
+      {t("signOut")}
     </Button>
   );
 }

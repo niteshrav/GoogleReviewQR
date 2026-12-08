@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Alert } from "@frontend/components/ui/alert";
 import { Button } from "@frontend/components/ui/button";
@@ -76,6 +77,9 @@ const fallbackPlanOptions: PlanOption[] = [
 ];
 
 export function BusinessForm({ initialValues, planOptions, onSuccess }: BusinessFormProps) {
+  const form = useTranslations("form");
+  const signup = useTranslations("signup");
+  const dash = useTranslations("dash");
   const router = useRouter();
   const isEdit = Boolean(initialValues?.id);
   const plans = planOptions && planOptions.length > 0 ? planOptions : fallbackPlanOptions;
@@ -159,7 +163,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
     >
       <Input
         id="name"
-        label="Business name"
+        label={signup("businessName")}
         required
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -168,7 +172,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
 
       <Input
         id="tagline"
-        label="Tagline (optional)"
+        label={form("tagline")}
         value={tagline}
         onChange={(event) => setTagline(event.target.value)}
         placeholder="Ride better. Every day."
@@ -183,7 +187,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
           // eslint-disable-next-line @next/next/no-img-element
           <img src={logoUrl} alt="" className="mb-3 h-16 w-auto max-w-[180px] object-contain" />
         ) : (
-          <p className="mb-3 text-sm text-muted">No logo yet. The review page will show initials.</p>
+          <p className="mb-3 text-sm text-muted">{form("noLogo")}</p>
         )}
         <input
           id="logoFile"
@@ -206,7 +210,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
         <div className="mt-3">
           <Input
             id="logoUrl"
-            label="Or logo URL"
+            label={form("logoUrl")}
             value={logoUrl.startsWith("data:") ? "" : logoUrl}
             onChange={(event) => setLogoUrl(event.target.value)}
             placeholder="https://example.com/logo.png"
@@ -226,7 +230,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
 
       <Input
         id="slug"
-        label="Slug"
+        label={signup("slug")}
         required
         disabled={isEdit}
         value={slug}
@@ -238,7 +242,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
       <Input
         id="ownerEmail"
         type="email"
-        label="Owner email"
+        label={signup("email")}
         required
         value={ownerEmail}
         onChange={(event) => setOwnerEmail(event.target.value)}
@@ -247,7 +251,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
 
       <Input
         id="ownerWhatsApp"
-        label="Owner WhatsApp"
+        label={signup("whatsapp")}
         value={ownerWhatsApp}
         onChange={(event) => setOwnerWhatsApp(event.target.value)}
         placeholder="+919876543210"
@@ -256,7 +260,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
 
       <Input
         id="ownerSmsPhone"
-        label="Owner SMS phone"
+        label={signup("sms")}
         value={ownerSmsPhone}
         onChange={(event) => setOwnerSmsPhone(event.target.value)}
         placeholder="+919876543210"
@@ -265,7 +269,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
 
       <Input
         id="googleReviewUrl"
-        label="Google review URL"
+        label={signup("googleUrl")}
         required
         value={googleReviewUrl}
         onChange={(event) => setGoogleReviewUrl(event.target.value)}
@@ -274,7 +278,7 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
 
       <Input
         id="justdialReviewUrl"
-        label="Justdial review URL (optional)"
+        label={form("justdial")}
         value={justdialReviewUrl}
         onChange={(event) => setJustdialReviewUrl(event.target.value)}
         placeholder="https://www.justdial.com/..."
@@ -309,10 +313,10 @@ export function BusinessForm({ initialValues, planOptions, onSuccess }: Business
             onChange={(event) => setBillingStatus(event.target.value as typeof billingStatus)}
             className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-[var(--ring)]"
           >
-            <option value="trial">Trial</option>
-            <option value="invoiced">Invoiced (UPI)</option>
-            <option value="paid">Paid</option>
-            <option value="overdue">Overdue</option>
+            <option value="trial">{dash("trial")}</option>
+            <option value="invoiced">{form("invoicedOption")}</option>
+            <option value="paid">{dash("paid")}</option>
+            <option value="overdue">{dash("overdue")}</option>
           </select>
         </div>
       </div>

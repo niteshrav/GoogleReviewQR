@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@frontend/lib/cn";
 
 export type ProoflynLogoVariant = "horizontal" | "stacked" | "mark" | "wordmark";
@@ -20,6 +23,7 @@ function Wordmark({
   tagline: boolean;
   stacked: boolean;
 }) {
+  const t = useTranslations("common");
   return (
     <span
       className={cn(
@@ -40,7 +44,7 @@ function Wordmark({
             inverse ? "text-white/80" : "text-[#506070]"
           )}
         >
-          PROVE. IMPROVE. GROW.
+          {t("tagline")}
         </span>
       ) : null}
     </span>

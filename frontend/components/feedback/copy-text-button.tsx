@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@frontend/components/ui/button";
 import { cn } from "@frontend/lib/cn";
@@ -39,6 +40,7 @@ type CopyTextButtonProps = {
 };
 
 export function CopyTextButton({ text, className }: CopyTextButtonProps) {
+  const t = useTranslations("common");
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export function CopyTextButton({ text, className }: CopyTextButtonProps) {
         <rect x="9" y="9" width="11" height="11" rx="2" />
         <path d="M5 15V6a2 2 0 0 1 2-2h9" strokeLinecap="round" />
       </svg>
-      {status === "copied" ? "Copied!" : status === "failed" ? "Couldn't copy" : "Copy"}
+      {status === "copied" ? t("copied") : status === "failed" ? t("copyFailed") : t("copy")}
     </Button>
   );
 }

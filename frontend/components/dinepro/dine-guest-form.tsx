@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CopyTextButton } from "@frontend/components/feedback/copy-text-button";
 import { StarRating } from "@frontend/components/feedback/star-rating";
 import { Button } from "@frontend/components/ui/button";
@@ -9,15 +10,15 @@ import { GoogleReviewButton } from "@frontend/components/google-review-button";
 import { ProoflynLogo } from "@frontend/components/brand/prooflyn-logo";
 
 const ISSUE_TAGS = [
-  "Food quality",
-  "Food temperature",
-  "Waiting time",
-  "Service",
-  "Cleanliness",
-  "Billing",
-  "Staff",
-  "Ambience",
-  "Other",
+  { key: "foodQuality", value: "Food quality" },
+  { key: "foodTemp", value: "Food temperature" },
+  { key: "waiting", value: "Waiting time" },
+  { key: "service", value: "Service" },
+  { key: "cleanliness", value: "Cleanliness" },
+  { key: "billing", value: "Billing" },
+  { key: "staff", value: "Staff" },
+  { key: "ambience", value: "Ambience" },
+  { key: "other", value: "Other" },
 ] as const;
 
 type MenuItem = { id: string; name: string; category: string | null };
@@ -30,6 +31,8 @@ type DineGuestFormProps = {
 };
 
 export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGuestFormProps) {
+  const t = useTranslations("dine");
+  const common = useTranslations("common");
   const [food, setFood] = useState(0);
   const [service, setService] = useState(0);
   const [ambience, setAmbience] = useState(0);
@@ -49,11 +52,11 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
   const categories = useMemo(
     () =>
       [
-        { label: "FOOD", value: food, set: setFood },
-        { label: "SERVICE", value: service, set: setService },
-        { label: "AMBIENCE", value: ambience, set: setAmbience },
-        { label: "WAIT TIME", value: waitTime, set: setWaitTime },
-        { label: "OVERALL EXPERIENCE", value: overall, set: setOverall, required: true },
+        { label: t("food"), value: food, set: setFood },
+        { label: t("service"), value: service, set: setService },
+        { label: t("ambience"), value: ambience, set: setAmbience },
+        { label: t("wait"), value: waitTime, set: setWaitTime },
+        { label: t("overall"), value: overall, set: setOverall, required: true },
       ] as const,
     [food, service, ambience, waitTime, overall],
   );
@@ -88,10 +91,10 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Submit failed");
+      if (!res.ok) throw new Error(data.error ?? t("submitFailed"));
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Submit failed");
+      setError(err instanceof Error ? err.message : t("submitFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -103,10 +106,8 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
     return (
       <div className="space-y-6 text-center">
         <ProoflynLogo variant="horizontal" tagline className="mx-auto justify-center" />
-        <h1 className="text-2xl font-semibold text-foreground">Thank you</h1>
-        <p className="text-muted">
-          Your feedback for table {table.number} helps {restaurant.name} improve every service.
-        </p>
+        <h1 className="text-2xl font-semibold text-foreground">{t("thankYou")}</h1>
+        <p className="text-muted">{t("thanksBody", { table: table.number, name: restaurant.name })}</p>
         <GoogleReviewButton
           businessSlug={restaurant.slug}
           googleReviewUrl={restaurant.googleReviewUrl}
@@ -121,9 +122,9 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
         <ProoflynLogo variant="horizontal" tagline className="mx-auto justify-center" />
         <p className="mt-3 text-lg font-semibold text-foreground">{restaurant.name}</p>
         <p className="text-sm text-muted">
-          {branch.name} · Table {table.number}
+          {t("tableLine", { branch: branch.name, table: table.number })}
         </p>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight">How was your experience?</h1>
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight">{t("experience")}</h1>
       </div>
 
       <div className="space-y-4">
@@ -132,7 +133,7 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-navy">{cat.label}</p>
               {"required" in cat && cat.required ? (
-                <span className="text-[10px] uppercase text-muted">Required</span>
+                <span className="text-[10px] uppercase text-muted">{common("required")}</span>
               ) : null}
             </div>
             <StarRating value={cat.value} onChange={cat.set} />
@@ -141,12 +142,12 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
       </div>
 
       <div>
-        <label className="text-sm font-medium text-foreground">What would you like to tell us?</label>
+        <label className="text-sm font-medium text-foreground">{t("tellUs")}</label>
         <Textarea
           className="mt-2"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Optional comment"
+          placeholder={t("commentPlaceholder")}
           maxLength={1000}
           rows={3}
         />
@@ -156,12 +157,12 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
             <div className="flex flex-wrap gap-2">
               <CopyTextButton text={comment} />
               <Button type="submit" disabled={!canSubmit} className="min-h-[44px] min-w-[12rem] flex-1">
-                {submitting ? "Saving…" : "Save & send feedback"}
+                {submitting ? t("saving") : t("saveSend")}
               </Button>
             </div>
             {overall < 1 ? (
               <p className="text-xs text-muted">
-                Rate your overall experience above to save your comment.
+                {t("rateOverall")}
               </p>
             ) : null}
           </div>
@@ -169,22 +170,22 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
       </div>
 
       <div>
-        <p className="text-sm font-medium">Quick issue tags</p>
+        <p className="text-sm font-medium">{t("issueTags")}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {ISSUE_TAGS.map((tag) => {
-            const active = tags.includes(tag);
+            const active = tags.includes(tag.value);
             return (
               <button
-                key={tag}
+                key={tag.value}
                 type="button"
-                onClick={() => toggleTag(tag)}
+                onClick={() => toggleTag(tag.value)}
                 className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
                   active
                     ? "border-brand bg-brand-soft text-brand"
                     : "border-border bg-white text-muted"
                 }`}
               >
-                {tag}
+                {t(`tags.${tag.key}`)}
               </button>
             );
           })}
@@ -193,13 +194,13 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
 
       {menuItems.length > 0 ? (
         <div className="rounded-2xl border border-border bg-white p-4 space-y-3">
-          <p className="text-sm font-medium">What did you order? (optional)</p>
+          <p className="text-sm font-medium">{t("ordered")}</p>
           <select
             className="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm"
             value={menuItemId}
             onChange={(e) => setMenuItemId(e.target.value)}
           >
-            <option value="">Skip</option>
+            <option value="">{t("skip")}</option>
             {menuItems.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
@@ -208,7 +209,7 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
           </select>
           {menuItemId ? (
             <div>
-              <p className="mb-2 text-xs font-semibold text-navy">ITEM RATING</p>
+              <p className="mb-2 text-xs font-semibold text-navy">{t("itemRating")}</p>
               <StarRating value={menuItemRating} onChange={setMenuItemRating} />
             </div>
           ) : null}
@@ -229,7 +230,7 @@ export function DineGuestForm({ restaurant, branch, table, menuItems }: DineGues
       {comment.trim() ? null : errorMessage}
 
       <Button type="submit" fullWidth size="lg" disabled={!canSubmit}>
-        {submitting ? "Sending…" : "Submit feedback"}
+        {submitting ? t("sending") : t("submit")}
       </Button>
     </form>
   );

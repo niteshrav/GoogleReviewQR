@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
 import { ProoflynLogo } from "@frontend/components/brand/prooflyn-logo";
 import { BusinessLogo } from "@frontend/components/customer/business-logo";
+import { LanguageSwitcher } from "@frontend/components/i18n/language-switcher";
 
 type ReviewPageFrameProps = {
   name: string;
@@ -9,7 +11,8 @@ type ReviewPageFrameProps = {
   children: ReactNode;
 };
 
-export function ReviewPageFrame({ name, logoUrl, tagline, children }: ReviewPageFrameProps) {
+export async function ReviewPageFrame({ name, logoUrl, tagline, children }: ReviewPageFrameProps) {
+  const t = await getTranslations("common");
   return (
     <main className="relative min-h-[100dvh] overflow-x-hidden bg-white text-[#0a2e50]">
       <div
@@ -24,6 +27,9 @@ export function ReviewPageFrame({ name, logoUrl, tagline, children }: ReviewPage
       <div className="pointer-events-none absolute -right-10 bottom-16 h-48 w-48 rounded-full bg-[#0a2e50]/10 blur-3xl" aria-hidden />
 
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] sm:max-w-xl sm:px-8">
+        <div className="absolute end-5 top-[max(0.75rem,env(safe-area-inset-top))] z-10 sm:end-8">
+          <LanguageSwitcher />
+        </div>
         <div className="flex flex-col items-center text-center">
           <BusinessLogo name={name} logoUrl={logoUrl} />
           <p className="mt-4 text-lg font-semibold tracking-tight sm:text-xl">{name}</p>
@@ -33,7 +39,7 @@ export function ReviewPageFrame({ name, logoUrl, tagline, children }: ReviewPage
         {children}
 
         <footer className="mt-auto flex flex-col items-center gap-2 pt-10 text-center">
-          <p className="text-xs font-medium text-[#506070]">Powered by</p>
+          <p className="text-xs font-medium text-[#506070]">{t("poweredBy")}</p>
           <ProoflynLogo variant="stacked" tagline className="mx-auto" />
         </footer>
       </div>

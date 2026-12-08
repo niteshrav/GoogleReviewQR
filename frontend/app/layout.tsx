@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_Arabic } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "@frontend/styles/globals.css";
 
 const inter = Inter({
@@ -10,13 +12,37 @@ const inter = Inter({
   preload: true,
 });
 
-export const metadata: Metadata = {
-  title: "Prooflyn",
-  description:
-    "QR-powered customer feedback that helps local businesses improve service and make Google reviews easy.",
-  metadataBase: new URL(process.env.BASE_URL ?? "http://localhost:3000"),
-  applicationName: "Prooflyn",
-};
+const arabic = Noto_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  const locale = await getLocale();
+  return {
+    title: t("title"),
+    description: t("description"),
+    metadataBase: new URL(process.env.BASE_URL ?? "https://prooflyn.commiters.com"),
+    applicationName: "Prooflyn",
+    alternates: {
+      languages: {
+        en: "/",
+        hi: "/hi",
+        ar: "/ar",
+        "x-default": "/",
+      },
+    },
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      locale: locale === "hi" ? "hi_IN" : locale === "ar" ? "ar" : "en",
+    },
+  };
+}
 
 /** Mobile-first: QR scans open on phones — lock layout to device width. */
 export const viewport: Viewport = {
@@ -27,14 +53,22 @@ export const viewport: Viewport = {
   themeColor: "#0A2E50",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+  const dir = locale === "ar" ? "rtl" : "ltr";
+
   return (
-    <html lang="en">
-      <body className={`${inter.variable} antialiased`}>{children}</body>
+    <html lang={locale} dir={dir} className={`${inter.variable} ${arabic.variable}`}>
+      <body className="antialiased">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {children}
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

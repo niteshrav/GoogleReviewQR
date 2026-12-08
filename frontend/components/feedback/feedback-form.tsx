@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CopyTextButton } from "@frontend/components/feedback/copy-text-button";
 import { StarRating } from "@frontend/components/feedback/star-rating";
 import { GoogleReviewButton } from "@frontend/components/google-review-button";
@@ -23,6 +24,7 @@ export function FeedbackForm({
   googleReviewUrl,
   justdialReviewUrl,
 }: FeedbackFormProps) {
+  const t = useTranslations("feedback");
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [customerName, setCustomerName] = useState("");
@@ -36,7 +38,7 @@ export function FeedbackForm({
     event.preventDefault();
 
     if (rating < 1) {
-      setError("Please select a rating.");
+      setError(t("needRating"));
       return;
     }
 
@@ -58,7 +60,7 @@ export function FeedbackForm({
 
     if (!response.ok) {
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
-      setError(data?.error ?? "Could not submit feedback.");
+      setError(data?.error ?? t("submitFailed"));
       setLoading(false);
       return;
     }
@@ -78,21 +80,19 @@ export function FeedbackForm({
           ✓
         </div>
         <h2 className="mt-4 text-center text-xl font-semibold tracking-tight">
-          Noted. We’ll take it from here.
+          {t("thanksTitle")}
         </h2>
-        <p className="mt-2 text-center text-sm text-[#506070]">
-          Thanks for helping {businessName} improve.
-        </p>
+        <p className="mt-2 text-center text-sm text-[#506070]">{t("thanksBody", { name: businessName })}</p>
         <div className="mt-6 space-y-3">
           <GoogleReviewButton
             businessSlug={businessSlug}
             googleReviewUrl={googleReviewUrl}
-            label="Also leave a Google review"
+            label={t("alsoGoogle")}
             className="customer-cta flex items-center justify-center rounded-2xl bg-[#0a2e50] px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#1565c0]"
           />
           <JustdialReviewLink
             justdialReviewUrl={justdialReviewUrl}
-            label="Also rate us on Justdial"
+            label={t("alsoJustdial")}
           />
         </div>
       </section>
@@ -106,17 +106,13 @@ export function FeedbackForm({
     >
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight text-[#0a2e50] break-words">
-          Help us make this better
+          {t("title")}
         </h1>
-        <p className="text-sm leading-relaxed text-[#506070] break-words">
-          A quick note for {businessName}. We’ll use it to improve.
-        </p>
-        <p className="text-sm leading-relaxed text-[#506070] break-words">
-          No login. Stays with the business — not a public review.
-        </p>
+        <p className="text-sm leading-relaxed text-[#506070] break-words">{t("note", { name: businessName })}</p>
+        <p className="text-sm leading-relaxed text-[#506070] break-words">{t("privacy")}</p>
       </header>
 
-      <label className="mt-6 block text-sm font-medium">How was it today?</label>
+      <label className="mt-6 block text-sm font-medium">{t("howToday")}</label>
       <div className="mt-3">
         <StarRating value={rating} onChange={setRating} />
       </div>
@@ -125,13 +121,13 @@ export function FeedbackForm({
         <Textarea
           id="comment"
           name="comment"
-          label="What should we know?"
+          label={t("whatKnow")}
           rows={4}
           maxLength={1000}
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           className="text-base"
-          placeholder="Service, food, wait time… anything that helps"
+          placeholder={t("placeholder")}
           hint={`${comment.length}/1000`}
         />
         {hasComment ? (
@@ -145,11 +141,11 @@ export function FeedbackForm({
                 disabled={rating < 1}
                 className="min-h-[48px] min-w-[12rem] flex-1 rounded-2xl !bg-[#0a2e50] text-base font-semibold hover:!bg-[#1565c0]"
               >
-                {loading ? "Saving..." : "Save & send privately"}
+                {loading ? t("saving") : t("saveSend")}
               </Button>
             </div>
             {rating < 1 ? (
-              <p className="text-xs text-muted">Pick a star rating above to save your comment.</p>
+              <p className="text-xs text-muted">{t("pickStars")}</p>
             ) : null}
           </div>
         ) : null}
@@ -161,11 +157,11 @@ export function FeedbackForm({
           name="customerName"
           type="text"
           autoComplete="name"
-          label="Name (optional)"
+          label={t("name")}
           value={customerName}
           onChange={(event) => setCustomerName(event.target.value)}
           className="text-base"
-          placeholder="Your name"
+          placeholder={t("yourName")}
           maxLength={80}
         />
       </div>
@@ -177,12 +173,12 @@ export function FeedbackForm({
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          label="WhatsApp / phone number (optional)"
+          label={t("phone")}
           value={customerPhone}
           onChange={(event) => setCustomerPhone(event.target.value)}
           className="text-base"
           placeholder="+91 98765 43210"
-          hint="So we can reach you and fix this faster."
+          hint={t("phoneHint")}
         />
       </div>
 
@@ -206,7 +202,7 @@ export function FeedbackForm({
         size="lg"
         className="mt-6 min-h-[48px] w-full rounded-2xl !bg-[#0a2e50] text-base font-semibold hover:!bg-[#1565c0]"
       >
-        {loading ? "Sending..." : "Send privately"}
+        {loading ? t("sending") : t("send")}
       </Button>
 
       <div className="mt-4">
@@ -214,7 +210,7 @@ export function FeedbackForm({
           businessSlug={businessSlug}
           googleReviewUrl={googleReviewUrl}
           className="customer-cta block rounded-2xl border border-[#d7e3f0] bg-white px-4 py-3 text-center text-base font-semibold text-[#0a2e50] shadow-sm hover:bg-[#e3f2fd]"
-          label="Share your experience on Google"
+          label={t("googleShare")}
         />
       </div>
     </form>

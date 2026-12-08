@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ReviewPageFrame } from "@frontend/components/customer/review-page-frame";
 import { FeedbackForm } from "@frontend/components/feedback/feedback-form";
@@ -14,6 +15,7 @@ type FeedbackPageProps = {
 export default async function FeedbackPage({ params }: FeedbackPageProps) {
   const { slug } = await params;
   const business = await getCustomerBusinessBySlug(slug);
+  const common = await getTranslations("common");
 
   if (!business) {
     notFound();
@@ -26,7 +28,7 @@ export default async function FeedbackPage({ params }: FeedbackPageProps) {
         prefetch
         className="mt-6 inline-flex min-h-[44px] items-center gap-1 self-start text-base font-medium text-[#1e88e5] hover:underline"
       >
-        ← Back
+        ← {common("back")}
       </Link>
 
       <div className="mt-2 min-w-0">

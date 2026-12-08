@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ProoflynLogo } from "@frontend/components/brand/prooflyn-logo";
@@ -68,6 +69,8 @@ export function InvoiceOnePager({
   lastInvoiceSentAt,
 }: InvoiceOnePagerProps) {
   const router = useRouter();
+  const t = useTranslations("dash");
+  const common = useTranslations("common");
   const [saving, setSaving] = useState<"invoiced" | "paid" | "overdue" | "renew" | "upgrade" | null>(
     null,
   );
@@ -108,20 +111,20 @@ export function InvoiceOnePager({
       });
       if (!response.ok) {
         const data = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error ?? "Could not update payment status");
+        throw new Error(data?.error ?? t("updateFailed"));
       }
       setSuccess(
         mode === "paid" || mode === "renew"
-          ? "Payment marked as paid. Renewal recorded."
+          ? t("paidOk")
           : mode === "upgrade"
-            ? "Plan upgraded to Premium. Mark payment when UPI lands."
+            ? t("upgraded")
             : mode === "invoiced"
-              ? "Business marked as invoiced."
-              : "Business marked as overdue.",
+              ? t("markedInvoiced")
+              : t("markedOverdue"),
       );
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update payment status");
+      setError(err instanceof Error ? err.message : t("updateFailed"));
     } finally {
       setSaving(null);
     }
@@ -144,7 +147,7 @@ export function InvoiceOnePager({
   async function markPaid() {
     const amount = Number.parseInt(paidAmount, 10);
     if (!Number.isFinite(amount) || amount < 0) {
-      setError("Enter a valid paid amount.");
+      setError(t("invalidPaid"));
       return;
     }
     await patchPayment(
@@ -162,7 +165,7 @@ export function InvoiceOnePager({
   async function renewSubscription() {
     const amount = Number.parseInt(paidAmount, 10);
     if (!Number.isFinite(amount) || amount < 0) {
-      setError("Enter a valid renewal amount.");
+      setError(t("invalidRenewal"));
       return;
     }
     await patchPayment(
@@ -201,9 +204,9 @@ export function InvoiceOnePager({
         <div>
           <ProoflynLogo variant="horizontal" tagline className="text-sm" />
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground">
-            Subscription &amp; renewal
+            {t("renewalTitle")}
           </h1>
-          <p className="mt-1 text-sm text-muted">Manual billing · {invoiceDate}</p>
+          <p className="mt-1 text-sm text-muted">{invoiceDate}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <button
@@ -211,42 +214,46 @@ export function InvoiceOnePager({
             onClick={() => window.print()}
             className="inline-flex h-9 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark"
           >
-            Print / PDF
+            {t("printPdf")}
           </button>
           <Link href="/admin/businesses" className="text-xs font-medium text-muted hover:text-brand">
-            ← Back to businesses
+            ← {t("backToBusinesses")}
           </Link>
         </div>
       </header>
 
       <section className="mb-8 grid gap-3 sm:grid-cols-2 print:hidden">
         <div className="rounded-2xl border border-border bg-slate-50/80 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Current plan</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">{t("currentPlan")}</p>
           <p className="mt-2 text-lg font-semibold text-foreground">{planLabel}</p>
           <p className="mt-1 text-sm text-muted">
-            {monthlyInr === 0 ? "₹0 / month" : `₹${monthlyInr.toLocaleString("en-IN")} / month`}
+            <span className="keep-ltr">
+              {monthlyInr === 0 ? "₹0" : `₹${monthlyInr.toLocaleString("en-IN")}`} {t("perMonth")}
+            </span>
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-slate-50/80 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Status</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">{t("status")}</p>
           <span
             className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusColors[billingStatus] ?? "bg-slate-100 text-slate-600"}`}
           >
-            {billingStatus}
+            {billingStatus === "trial" || billingStatus === "invoiced" || billingStatus === "paid" || billingStatus === "overdue"
+              ? t(billingStatus)
+              : billingStatus}
           </span>
-          <p className="mt-2 text-sm text-muted">Next renewal: {renewalLabel}</p>
+          <p className="mt-2 text-sm text-muted">{t("nextRenewal", { date: renewalLabel })}</p>
         </div>
       </section>
 
       <div className="mb-8 grid grid-cols-2 gap-6 border-b border-border pb-8">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">From</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">{t("from")}</p>
           <p className="mt-2 font-semibold text-foreground">Commiters</p>
-          <p className="text-sm text-muted">Prooflyn service</p>
+          <p className="text-sm text-muted">{t("service")}</p>
           <p className="text-sm text-muted">prooflyn.commiters.com</p>
         </div>
-        <div className="text-right">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Bill to</p>
+        <div className="text-end">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">{t("billTo")}</p>
           <p className="mt-2 font-semibold text-foreground">{businessName}</p>
           <p className="text-sm text-muted">{ownerEmail}</p>
           <p className="text-sm text-muted">/r/{slug}</p>
@@ -255,27 +262,27 @@ export function InvoiceOnePager({
 
       <table className="mb-6 w-full text-sm">
         <thead>
-          <tr className="border-b border-border text-left">
+          <tr className="border-b border-border text-start">
             <th className="pb-3 text-[10px] font-bold uppercase tracking-widest text-muted">
-              Description
+              {t("description")}
             </th>
-            <th className="pb-3 text-right text-[10px] font-bold uppercase tracking-widest text-muted">
-              Amount
+            <th className="pb-3 text-end text-[10px] font-bold uppercase tracking-widest text-muted">
+              {t("amount")}
             </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           <tr>
             <td className="py-3.5">
-              <p className="font-medium text-foreground">Setup / onboarding</p>
-              <p className="text-xs text-muted">QR design, landing page, WhatsApp/SMS alerts</p>
+              <p className="font-medium text-foreground">{t("setupOnboarding")}</p>
+              <p className="text-xs text-muted">{t("setupDetail")}</p>
               {setupIsFree || setupFeePaid ? (
                 <span className="mt-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600">
-                  {setupIsFree ? "FREE for new customers" : "Already paid"}
+                  {setupIsFree ? t("freeNew") : t("alreadyPaid")}
                 </span>
               ) : null}
             </td>
-            <td className="py-3.5 text-right font-semibold">
+            <td className="py-3.5 text-end font-semibold">
               {setupIsFree || setupFeePaid ? (
                 <span className="text-muted">
                   {setupIsFree ? (
@@ -295,10 +302,10 @@ export function InvoiceOnePager({
             <td className="py-3.5">
               <p className="font-medium text-foreground">{planLabel}</p>
               <p className="text-xs text-muted">
-                Monthly subscription · renew by {renewalLabel}
+                {t("monthlySub", { date: renewalLabel })}
               </p>
             </td>
-            <td className="py-3.5 text-right font-semibold">
+            <td className="py-3.5 text-end font-semibold">
               {monthlyInr === 0 ? "₹0" : `₹${monthlyInr.toLocaleString("en-IN")}/mo`}
             </td>
           </tr>
@@ -307,9 +314,9 @@ export function InvoiceOnePager({
 
       <div className="mb-8 flex items-center justify-between rounded-2xl bg-slate-50 px-5 py-4 shadow-inner">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Amount due</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("amountDue")}</p>
           <p className="mt-0.5 text-xs text-muted">
-            {setupIsFree || setupFeePaid ? "Current month renewal" : "Setup (if unpaid) + month"}
+            {setupIsFree || setupFeePaid ? t("monthRenewal") : t("setupPlusMonth")}
           </p>
         </div>
         <p className="text-3xl font-bold tracking-tight text-foreground">
@@ -319,28 +326,25 @@ export function InvoiceOnePager({
 
       <div className="mb-8 overflow-hidden rounded-2xl border border-border">
         <div className="bg-navy px-5 py-3">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/70">Pay via UPI</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-white/70">{t("payUpi")}</p>
         </div>
         <div className="px-5 py-4">
           <p className="font-mono text-xl font-semibold tracking-tight text-foreground">
-            {upiVpa || <span className="text-muted italic">Set UPI_VPA in environment</span>}
+            {upiVpa || <span className="text-muted italic">{t("setUpi")}</span>}
           </p>
           <p className="mt-2 text-xs text-muted">
-            Share this page for renewal. After UPI settles, use <strong>Renew now</strong> or{" "}
-            <strong>Mark paid</strong>.
+            {t("upiShare")}
           </p>
         </div>
       </div>
 
       <section className="mb-8 rounded-2xl border border-border bg-slate-50/70 p-5 print:hidden">
-        <h2 className="text-sm font-semibold text-foreground">Renewal &amp; payment actions</h2>
-        <p className="mt-1 text-xs text-muted">
-          Record UPI details, renew the current plan, or upgrade without leaving this page.
-        </p>
+        <h2 className="text-sm font-semibold text-foreground">{t("renewalActions")}</h2>
+        <p className="mt-1 text-xs text-muted">{t("renewalActionsBody")}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="paidAmount" className="text-xs font-medium text-muted">
-              Paid amount (INR)
+              {t("paidAmount")}
             </label>
             <input
               id="paidAmount"
@@ -352,7 +356,7 @@ export function InvoiceOnePager({
           </div>
           <div>
             <label htmlFor="paymentRef" className="text-xs font-medium text-muted">
-              Payment reference / UTR
+              {t("paymentRef")}
             </label>
             <input
               id="paymentRef"
@@ -371,11 +375,11 @@ export function InvoiceOnePager({
               onChange={(event) => setMarkSetupFeePaid(event.target.checked)}
               className="h-4 w-4 rounded border-border"
             />
-            Setup fee received
+            {t("setupReceived")}
           </label>
         ) : (
           <p className="mt-3 text-xs font-medium text-emerald-700">
-            Free Onboarding &amp; Setup for New Customers — no setup charge on this invoice.
+            {t("freeInvoice")}
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -385,7 +389,7 @@ export function InvoiceOnePager({
             disabled={saving !== null}
             className="rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
           >
-            {saving === "renew" ? "Saving..." : "Renew now"}
+            {saving === "renew" ? common("saving") : t("renewNow")}
           </button>
           {planKey !== "premium" ? (
             <button
@@ -394,7 +398,7 @@ export function InvoiceOnePager({
               disabled={saving !== null}
               className="rounded-xl border border-brand bg-brand-soft px-3 py-2 text-xs font-semibold text-brand disabled:opacity-60"
             >
-              {saving === "upgrade" ? "Saving..." : `Upgrade to ${upgradePlanLabel}`}
+              {saving === "upgrade" ? common("saving") : t("upgradeTo", { plan: upgradePlanLabel })}
             </button>
           ) : null}
           <button
@@ -403,7 +407,7 @@ export function InvoiceOnePager({
             disabled={saving !== null}
             className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 disabled:opacity-60"
           >
-            {saving === "invoiced" ? "Saving..." : "Mark invoiced"}
+            {saving === "invoiced" ? common("saving") : t("markInvoiced")}
           </button>
           <button
             type="button"
@@ -411,7 +415,7 @@ export function InvoiceOnePager({
             disabled={saving !== null}
             className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 disabled:opacity-60"
           >
-            {saving === "paid" ? "Saving..." : "Mark paid"}
+            {saving === "paid" ? common("saving") : t("markPaid")}
           </button>
           <button
             type="button"
@@ -419,18 +423,18 @@ export function InvoiceOnePager({
             disabled={saving !== null}
             className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-60"
           >
-            {saving === "overdue" ? "Saving..." : "Mark overdue"}
+            {saving === "overdue" ? common("saving") : t("markOverdue")}
           </button>
         </div>
         {(invoiceSentLabel || paidOnLabel || paymentAmountInr || paymentReference) && (
           <div className="mt-4 rounded-xl border border-border bg-white p-3 text-xs text-muted">
-            <p>Next renewal date: {renewalLabel}</p>
-            {invoiceSentLabel ? <p>Last invoice sent: {invoiceSentLabel}</p> : null}
-            {paidOnLabel ? <p>Last paid on: {paidOnLabel}</p> : null}
+            <p>{t("nextRenewalDate", { date: renewalLabel })}</p>
+            {invoiceSentLabel ? <p>{t("lastInvoice", { date: invoiceSentLabel })}</p> : null}
+            {paidOnLabel ? <p>{t("lastPaidOn", { date: paidOnLabel })}</p> : null}
             {paymentAmountInr != null ? (
-              <p>Last paid amount: ₹{paymentAmountInr.toLocaleString("en-IN")}</p>
+              <p>{t("lastPaidAmount", { amount: paymentAmountInr.toLocaleString("en-IN") })}</p>
             ) : null}
-            {paymentReference ? <p>Reference: {paymentReference}</p> : null}
+            {paymentReference ? <p>{t("referenceLine", { ref: paymentReference })}</p> : null}
           </div>
         )}
         {error ? <p className="mt-3 text-xs font-medium text-red-600">{error}</p> : null}
@@ -439,7 +443,7 @@ export function InvoiceOnePager({
 
       {isPremium ? (
         <section className="rounded-2xl border border-brand/20 bg-brand-soft p-5">
-          <p className="text-sm font-semibold text-brand">Premium plan includes</p>
+          <p className="text-sm font-semibold text-brand">{t("premiumIncludes")}</p>
           <ul className="mt-3 space-y-1.5 text-sm">
             {premiumIncludes.map((item) => (
               <li key={item} className="flex items-start gap-2">
@@ -451,13 +455,12 @@ export function InvoiceOnePager({
         </section>
       ) : (
         <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-muted">
-          <strong className="text-foreground">Upgrade to {upgradePlanLabel}</strong> — priority
-          support from Commiters + weekly proof reports.
+          {t("upgradeHint", { plan: upgradePlanLabel })}
         </p>
       )}
 
       <p className="mt-8 border-t border-border pt-4 text-center text-[11px] text-muted">
-        Commiters Prooflyn · prooflyn.commiters.com · Manual billing
+        {t("manualFooter")}
       </p>
     </article>
   );

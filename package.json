@@ -44,6 +44,7 @@
     "eslint-config-next": "^15.3.5",
     "framer-motion": "^12.42.2",
     "next": "^15.3.5",
+    "next-intl": "^4.17.1",
     "nodemailer": "^9.0.3",
     "prisma": "^6.11.1",
     "qrcode": "^1.5.4",

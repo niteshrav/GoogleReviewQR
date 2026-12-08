@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DineProShell } from "@frontend/components/dinepro/dinepro-shell";
 import { EmptyState } from "@frontend/components/ui/empty-state";
@@ -18,6 +20,7 @@ type TableRow = {
 };
 
 export function DineProQrClient() {
+  const labels = useTranslations("dash");
   const [tables, setTables] = useState<TableRow[]>([]);
   const [q, setQ] = useState("");
   const [name, setName] = useState<string>();
@@ -80,15 +83,17 @@ export function DineProQrClient() {
   function printCard(table: TableRow) {
     const w = window.open("", "_blank", "width=420,height=640");
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>Table ${table.tableNumber}</title>
+    const dir = document.documentElement.dir || "ltr";
+    const lang = document.documentElement.lang || "en";
+    w.document.write(`<!doctype html><html lang="${lang}" dir="${dir}"><head><title>${labels("table")} ${table.tableNumber}</title>
       <style>
         body{font-family:system-ui,sans-serif;text-align:center;padding:32px}
         h1{font-size:28px;margin:0 0 8px}
         p{color:#5a6b7c}
         img{width:240px;height:240px;margin:24px auto;display:block}
       </style></head><body>
-      <h1>TABLE ${table.tableNumber}</h1>
-      <p>Scan to share your experience</p>
+      <h1>${labels("table")} ${table.tableNumber}</h1>
+      <p>${labels("scanShare")}</p>
       <img src="/api/dinepro/tables/${table.id}/qr?preview=1" alt="QR" />
       <p>${table.branch.name} · ${table.floor.name}</p>
       <script>window.onload=()=>window.print()</script>
@@ -100,12 +105,12 @@ export function DineProQrClient() {
     <DineProShell restaurantName={name}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">QR Manager</h1>
-          <p className="text-sm text-muted">Download, print, regenerate, or deactivate table QRs.</p>
+          <h1 className="text-2xl font-semibold">{labels("qrTitle")}</h1>
+          <p className="text-sm text-muted">{labels("qrHint")}</p>
         </div>
         <input
           className="rounded-xl border border-border px-3 py-2 text-sm"
-          placeholder="Search table / floor"
+          placeholder={labels("searchTable")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -114,24 +119,24 @@ export function DineProQrClient() {
       {loading ? <Loader /> : null}
       {error ? (
         <EmptyState
-          title="No tables yet"
+          title={labels("noTables")}
           description={error}
           action={
             <Link href="/admin/dinepro/setup" className="text-sm text-brand">
-              Run setup wizard
+              {labels("runSetup")}
             </Link>
           }
         />
       ) : null}
 
       <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-        <table className="min-w-full text-left text-sm">
+        <table className="min-w-full text-start text-sm">
           <thead className="border-b border-border bg-slate-50 text-xs uppercase text-muted">
             <tr>
-              <th className="px-4 py-3">Table</th>
-              <th className="px-4 py-3">Floor</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3">{labels("table")}</th>
+              <th className="px-4 py-3">{labels("floor")}</th>
+              <th className="px-4 py-3">{labels("status")}</th>
+              <th className="px-4 py-3">{labels("actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -141,7 +146,7 @@ export function DineProQrClient() {
                 <td className="px-4 py-3">
                   {t.branch.name} / {t.floor.name}
                 </td>
-                <td className="px-4 py-3">{t.isActive ? "Active" : "Inactive"}</td>
+                <td className="px-4 py-3">{t.isActive ? labels("active") : labels("inactive")}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-2">
                     <a
@@ -149,13 +154,13 @@ export function DineProQrClient() {
                       href={`/api/dinepro/tables/${t.id}/qr`}
                       download
                     >
-                      Download
+                      {labels("download")}
                     </a>
                     <button type="button" className="text-brand" onClick={() => printCard(t)}>
-                      Print
+                      {labels("print")}
                     </button>
                     <button type="button" className="text-muted" onClick={() => void regenerate(t.id)}>
-                      Regenerate
+                      {labels("regenerate")}
                     </button>
                     {t.isActive ? (
                       <button
@@ -163,7 +168,7 @@ export function DineProQrClient() {
                         className="text-error"
                         onClick={() => void deactivate(t.id)}
                       >
-                        Deactivate
+                        {labels("deactivate")}
                       </button>
                     ) : null}
                   </div>

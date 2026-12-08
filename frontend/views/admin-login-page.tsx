@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_SESSION_COOKIE, verifyAdminSecret } from "@backend/lib/auth/admin";
@@ -8,6 +9,7 @@ import {
 import { AdminLoginForm } from "@frontend/components/admin/admin-login-form";
 import { SeededLoginHints } from "@frontend/components/admin/seeded-login-hints";
 import { ProoflynLogo } from "@frontend/components/brand/prooflyn-logo";
+import { LanguageSwitcher } from "@frontend/components/i18n/language-switcher";
 import { Card } from "@frontend/components/ui/card";
 
 type AdminLoginPageProps = {
@@ -23,6 +25,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
     redirect(next && next.startsWith("/admin") ? next : "/admin");
   }
 
+  const t = await getTranslations("auth");
   const showSeededHints = isSeededLoginAllowed();
   const seededCredentials = showSeededHints ? getSeededLoginCredentials() : [];
 
@@ -30,11 +33,14 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
     <main className="bg-quiet flex min-h-screen items-center justify-center px-5 py-16">
       <div className="w-full max-w-md">
         <div className="mb-8">
+          <div className="mb-4 flex justify-end">
+            <LanguageSwitcher />
+          </div>
           <ProoflynLogo variant="horizontal" tagline />
-          <h1 className="mt-8 text-xl font-semibold tracking-tight">Admin login</h1>
+          <h1 className="mt-8 text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="mt-2 text-sm text-muted">
-            Enter the admin secret from your environment
-            {showSeededHints ? ", or use a seeded credential below" : ""}.
+            {t("body")}
+            {showSeededHints ? t("bodySeed") : ""}.
           </p>
         </div>
 

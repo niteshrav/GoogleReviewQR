@@ -1,4 +1,7 @@
-export default function FeedbackPageLoading() {
+import { getTranslations } from "next-intl/server";
+
+export default async function FeedbackPageLoading() {
+  const t = await getTranslations("feedback");
   return (
     <main className="relative min-h-[100dvh] overflow-x-hidden bg-white text-[#0a2e50]">
       <div
@@ -27,7 +30,7 @@ export default function FeedbackPageLoading() {
           <div className="mt-6 h-24 w-full animate-pulse rounded-xl bg-[#e3f2fd]" />
           <div className="mt-4 h-11 w-full animate-pulse rounded-2xl bg-[#0a2e50]/15" />
         </div>
-        <p className="mt-6 text-center text-sm text-[#506070]">Opening feedback…</p>
+        <p className="mt-6 text-center text-sm text-[#506070]">{t("opening")}</p>
       </div>
     </main>
   );

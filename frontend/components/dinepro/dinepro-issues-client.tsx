@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useCallback, useEffect, useState } from "react";
 import { DineProShell } from "@frontend/components/dinepro/dinepro-shell";
 import { EmptyState } from "@frontend/components/ui/empty-state";
@@ -17,6 +19,7 @@ type Issue = {
 };
 
 export function DineProIssuesClient() {
+  const t = useTranslations("dash");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [name, setName] = useState<string>();
   const [loading, setLoading] = useState(true);
@@ -61,10 +64,10 @@ export function DineProIssuesClient() {
 
   return (
     <DineProShell restaurantName={name}>
-      <h1 className="text-2xl font-semibold">Open issues</h1>
-      <p className="mt-1 text-sm text-muted">Detect, assign, and resolve table-level problems.</p>
+      <h1 className="text-2xl font-semibold">{t("issuesTitle")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("issuesBody")}</p>
       {loading ? <Loader className="mt-4" /> : null}
-      {error ? <EmptyState className="mt-4" title="No issues feed" description={error} /> : null}
+      {error ? <EmptyState className="mt-4" title={t("noIssuesFeed")} description={error} /> : null}
       <ul className="mt-6 space-y-3">
         {issues.map((issue) => (
           <li
@@ -73,7 +76,7 @@ export function DineProIssuesClient() {
           >
             <div>
               <p className="font-medium">
-                Table {issue.table.tableNumber} · {issue.summary}
+                {t("tableLine", { number: issue.table.tableNumber })} · {issue.summary}
               </p>
               <p className="text-xs text-muted">
                 {issue.category} · {issue.severity} · {issue.status} ·{" "}

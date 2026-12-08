@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { BusinessForm } from "@frontend/components/admin/business-form";
 import { AdminBusinessActions } from "@frontend/components/admin/admin-business-actions";
@@ -47,6 +48,9 @@ function BusinessCard({
   publicBaseUrl: string;
   planOptions?: PlanOption[];
 }) {
+  const form = useTranslations("form");
+  const dash = useTranslations("dash");
+  const common = useTranslations("common");
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const reviewPath = `/r/${business.slug}`;
@@ -82,7 +86,7 @@ function BusinessCard({
     return (
       <article className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Edit {business.name}</h2>
+          <h2 className="text-lg font-semibold">{form("edit")} {business.name}</h2>
           <button
             type="button"
             onClick={() => setEditing(false)}
@@ -143,14 +147,14 @@ function BusinessCard({
                         : "default"
                 }
               >
-                {business.billingStatus}
+                {dash(business.billingStatus)}
               </Badge>
             </div>
           </div>
         </div>
         <div className="flex shrink-0 flex-row flex-wrap gap-2 sm:flex-col sm:items-end">
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-            Edit
+            {form("edit")}
           </Button>
           <AdminBusinessActions
             businessId={business.id}
@@ -195,56 +199,56 @@ function BusinessCard({
               Download QR
             </a>
             <Button size="sm" variant="outline" onClick={copyLink}>
-              {copied ? "Copied" : "Copy link"}
+              {copied ? common("copied") : common("copy")}
             </Button>
             <Button size="sm" variant="ghost" onClick={shareLink}>
-              Share
+              {form("share")}
             </Button>
           </div>
 
           <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-3 text-sm">
             <Link href={reviewPath} className="font-medium text-brand hover:underline">
-              View page
+              {form("viewPage")}
             </Link>
             <Link
               href={`/admin/businesses/${business.id}/feedback`}
               className="font-medium text-brand hover:underline"
             >
-              Feedback log
+              {dash("feedbackLog")}
             </Link>
             <a
               href={`/api/admin/feedback/export?businessId=${business.id}`}
               className="font-medium text-brand hover:underline"
             >
-              Export CSV
+              {dash("exportCsv")}
             </a>
             <Link
               href={`/admin/businesses/${business.id}/one-pager`}
               className="font-medium text-brand hover:underline"
             >
-              Staff one-pager
+              {dash("staffOnePager")}
             </Link>
             <Link
               href={`/admin/businesses/${business.id}/invoice`}
               className="font-medium text-brand hover:underline"
             >
-              UPI invoice
+              {dash("upiInvoice")}
             </Link>
             <Link
               href={`/admin/businesses/${business.id}/case-study`}
               className="font-medium text-brand hover:underline"
             >
-              Case study
+              {dash("caseStudy")}
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
             <p className="text-xs text-muted">
-              Last weekly report:{" "}
+              {form("lastWeekly")}:{" "}
               {business.lastWeeklyReportAt
                 ? new Date(business.lastWeeklyReportAt).toLocaleDateString()
-                : "never"}
+                : form("never")}
             </p>
-            <SendWeeklyReportButton businessId={business.id} label="Send report now" />
+            <SendWeeklyReportButton businessId={business.id} label={form("sendReport")} />
           </div>
         </div>
       </div>
@@ -257,6 +261,7 @@ export function AdminBusinessesClient({
   publicBaseUrl,
   planOptions,
 }: AdminBusinessesClientProps) {
+  const form = useTranslations("form");
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -275,14 +280,14 @@ export function AdminBusinessesClient({
   return (
     <section className="grid min-w-0 gap-8 xl:grid-cols-[340px_minmax(0,1fr)]">
       <div className="xl:sticky xl:top-24 xl:self-start">
-        <h2 className="mb-4 text-lg font-semibold">Create business</h2>
+        <h2 className="mb-4 text-lg font-semibold">{form("createBusiness")}</h2>
         <BusinessForm planOptions={planOptions} />
       </div>
 
       <div className="min-w-0 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold">All businesses</h2>
+            <h2 className="text-lg font-semibold">{form("allBusinesses")}</h2>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-muted">
               {filtered.length}
               {filtered.length !== businesses.length ? ` / ${businesses.length}` : ""}
@@ -292,9 +297,9 @@ export function AdminBusinessesClient({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter by name, slug, email…"
+            placeholder={form("filterPlaceholder")}
             className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-[var(--ring)] sm:max-w-xs"
-            aria-label="Filter businesses"
+            aria-label={form("filterBusinesses")}
           />
         </div>
 
