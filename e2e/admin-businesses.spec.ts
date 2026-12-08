@@ -21,7 +21,7 @@ test.describe("admin businesses @tdd", () => {
     await createForm.getByLabel(/^business name$/i).fill(name);
     await createForm.getByLabel(/^slug$/i).fill(slug);
     await createForm.getByLabel(/^owner email$/i).fill(`owner-${stamp}@example.com`);
-    await createForm.getByLabel(/owner whatsapp/i).fill("+919876543299");
+    await createForm.getByLabel(/^whatsapp$/i).fill("+919876543299");
     await createForm
       .getByLabel(/google review url/i)
       .fill("https://search.google.com/local/writereview?placeid=E2E_PLACE");
